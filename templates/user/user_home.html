@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/user_home.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Great Deals and Offers!</h1>
+        <a href="#" class="btn-shop">Shop Now</a>
+    </div>
+</section>
+
+<!-- ================= CATEGORY SECTION ================= -->
+<div class="category-wrapper">
+
+    <!-- Electronics -->
+    <div class="category-card">
+        <h2>Electronics</h2>
+        <div class="category-items">
+            <img src="{{ url_for('static', filename='sample/laptop.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/camera.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/headphones.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/watch.png') }}">
+        </div>
+        <a href="{{ url_for('category_products', category_name='Electronics') }}" class="see-offers">
+            See all offers
+        </a>
+    </div>
+
+    <!-- Clothing -->
+    <div class="category-card">
+        <h2>Clothing</h2>
+        <div class="category-items">
+            <img src="{{ url_for('static', filename='sample/jacket.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/tshirt.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/shoes.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/shirt.png') }}">
+        </div>
+        <a href="{{ url_for('category_products', category_name='Clothing') }}" class="see-offers">
+            See all offers
+        </a>
+    </div>
+
+    <!-- Home & Kitchen -->
+    <div class="category-card">
+        <h2>Home & Kitchen</h2>
+        <div class="category-items">
+            <img src="{{ url_for('static', filename='sample/toaster.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/cooker.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/coffee.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/clock.png') }}">
+        </div>
+        <a href="{{ url_for('category_products', category_name='Home & Kitchen') }}" class="see-offers">
+            See all offers
+        </a>
+    </div>
+
+    <!-- Sports -->
+    <div class="category-card">
+        <h2>Sports & Outdoors</h2>
+        <div class="category-items">
+            <img src="{{ url_for('static', filename='sample/shoes.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/bag.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/dumbbell.png') }}">
+            <img src="{{ url_for('static', filename='images/sample/tent.png') }}">
+        </div>
+        <a href="{{ url_for('category_products', category_name='Sports') }}" class="see-offers">
+            See all offers
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

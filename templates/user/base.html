@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Ecommerce{% endblock %}</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" 
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+
+    <div class="logo">
+        <a href="{{ url_for('home') }}">Ecommerce</a>
+    </div>
+
+    <!-- Search -->
+    <form action="{{ url_for('search') }}" method="GET" class="search-bar">
+        <input type="text" name="q" placeholder="Search products...">
+        <button type="submit">
+            <i class="fa fa-search"></i>
+        </button>
+    </form>
+
+    <!-- User Menu -->
+    <div class="nav-links">
+
+        {% if session.get('role') == 'user' %}
+            <span>Hello, {{ session.get('username') }}</span>
+            <a href="{{ url_for('user_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('view_cart') }}">
+                <i class="fa fa-shopping-cart"></i> Cart
+            </a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+
+    </div>
+
+</header>
+
+<!-- ================= CATEGORY MENU ================= -->
+
+<nav class="category-menu">
+    <a href="{{ url_for('category_products', category_name='Electronics') }}">Electronics</a>
+    <a href="{{ url_for('category_products', category_name='Clothing') }}">Clothing</a>
+    <a href="{{ url_for('category_products', category_name='Home & Kitchen') }}">Home & Kitchen</a>
+    <a href="{{ url_for('category_products', category_name='Sports & Outdoors') }}">Sports</a>
+</nav>
+
+<!-- ================= FLASH MESSAGES ================= -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main class="main-content">
+    {% block content %}
+    {% endblock %}
+</main>
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer">
+    <p>© 2026 Ecommerce. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,423 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}View Order{% endblock %}
+
+{% block admin_content %}
+
+<div class="admin-header">
+    <h2>Order Details</h2>
+</div>
+
+<!-- ORDER INFORMATION -->
+<div class="card">
+
+    <div class="order-header">
+        <div>
+            <h3>Order #{{ order_id }}</h3>
+            <p>Complete details of this order</p>
+        </div>
+
+        <div>
+            <a href="{{ url_for('adminorders') }}" class="btn btn-light">
+                ← Back to Orders
+            </a>
+        </div>
+    </div>
+
+    {% if orders %}
+
+        {% set first_order = orders[0] %}
+
+        <!-- ORDER SUMMARY -->
+        <div class="order-summary">
+
+            <div class="summary-box">
+                <span class="summary-label">Order ID</span>
+                <strong>{{ first_order.ORDER_ID }}</strong>
+            </div>
+
+            <div class="summary-box">
+                <span class="summary-label">User ID</span>
+                <strong>{{ first_order.USER_ID }}</strong>
+            </div>
+
+            <div class="summary-box">
+                <span class="summary-label">Order Date</span>
+
+                <strong>
+                    {% if first_order.CREATED_AT %}
+                        {{ first_order.CREATED_AT.strftime('%Y-%m-%d %H:%M') }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="summary-box">
+                <span class="summary-label">Status</span>
+
+                <strong>
+                    <span class="status
+                        {% if first_order.ORDER_STATUS == 'DELIVERED' %}
+                            completed
+                        {% elif first_order.ORDER_STATUS == 'PENDING' %}
+                            pending
+                        {% else %}
+                            shipped
+                        {% endif %}
+                    ">
+                        {{ first_order.ORDER_STATUS }}
+                    </span>
+                </strong>
+            </div>
+
+        </div>
+
+
+        <!-- ORDER ITEMS -->
+        <h3 class="section-title">Order Items</h3>
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Order ID</th>
+                        <th>Product Name</th>
+                        <th>User ID</th>
+                        <th>Order Date</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for order in orders %}
+
+                    <tr>
+
+                        <td>
+                            {{ loop.index }}
+                        </td>
+
+                        <td>
+                            {{ order.ORDER_ID }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ order.PRODUCT_NAME }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ order.USER_ID }}
+                        </td>
+
+                        <td>
+                            {% if order.CREATED_AT %}
+                                {{ order.CREATED_AT.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ₹ {{ order.TOTAL_PRICE }}
+                            </strong>
+                        </td>
+
+                        <td>
+
+                            <span class="status
+                                {% if order.ORDER_STATUS == 'DELIVERED' %}
+                                    completed
+                                {% elif order.ORDER_STATUS == 'PENDING' %}
+                                    pending
+                                {% elif order.ORDER_STATUS == 'CANCELLED' %}
+                                    cancelled
+                                {% else %}
+                                    shipped
+                                {% endif %}
+                            ">
+
+                                {{ order.ORDER_STATUS }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- TOTAL -->
+        <div class="total-section">
+
+            <div class="total-label">
+                Order Total
+            </div>
+
+            <div class="total-price">
+                ₹ {{ first_order.TOTAL_PRICE }}
+            </div>
+
+        </div>
+
+
+    {% else %}
+
+        <!-- NO ORDER -->
+        <div class="empty-order">
+
+            <h3>Order Not Found</h3>
+
+            <p>
+                No order details were found for Order ID:
+                <strong>{{ order_id }}</strong>
+            </p>
+
+            <a href="{{ url_for('adminorders') }}"
+               class="btn btn-primary">
+                ← Back to Orders
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- PAGE CSS -->
+<style>
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .admin-header h2 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .card {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eeeeee;
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+    }
+
+    .order-header h3 {
+        margin: 0 0 5px 0;
+        font-size: 23px;
+    }
+
+    .order-header p {
+        margin: 0;
+        color: #777;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #0056b3;
+    }
+
+    .btn-light {
+        background: #f1f1f1;
+        color: #333;
+        border: 1px solid #ddd;
+    }
+
+    .btn-light:hover {
+        background: #e2e2e2;
+    }
+
+    .order-summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .summary-box {
+        background: #f8f9fa;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 18px;
+    }
+
+    .summary-label {
+        display: block;
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .summary-box strong {
+        font-size: 16px;
+    }
+
+    .section-title {
+        margin-top: 25px;
+        margin-bottom: 15px;
+        font-size: 20px;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    table th {
+        background: #343a40;
+        color: white;
+        padding: 13px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    table td {
+        padding: 13px;
+        border-bottom: 1px solid #eeeeee;
+        font-size: 14px;
+    }
+
+    table tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .completed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .shipped {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .total-section {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 30px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 2px solid #eeeeee;
+    }
+
+    .total-label {
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .total-price {
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .empty-order {
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .empty-order h3 {
+        margin-bottom: 10px;
+    }
+
+    .empty-order p {
+        color: #777;
+        margin-bottom: 25px;
+    }
+
+    @media (max-width: 900px) {
+
+        .order-summary {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .order-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .order-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .total-section {
+            justify-content: space-between;
+        }
+
+    }
+
+</style>
+
+{% endblock %}

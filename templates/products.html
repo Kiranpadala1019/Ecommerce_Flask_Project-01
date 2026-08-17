@@ -1,0 +1,956 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Admin Products{% endblock %}
+
+{% block admin_content %}
+
+<style>
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.products-header h2 {
+    margin: 0;
+    font-size: 28px;
+    color: #222;
+}
+
+.products-header p {
+    margin: 5px 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.btn {
+    display: inline-block;
+    padding: 9px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.btn-add {
+    background: #27ae60;
+    color: white;
+}
+
+.btn-add:hover {
+    background: #219150;
+    color: white;
+}
+
+.btn-filter {
+    background: #007bff;
+    color: white;
+}
+
+.btn-filter:hover {
+    background: #0056b3;
+    color: white;
+}
+
+.btn-reset {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-reset:hover {
+    background: #545b62;
+    color: white;
+}
+
+.btn-edit {
+    background: #007bff;
+    color: white;
+}
+
+.btn-edit:hover {
+    background: #0056b3;
+    color: white;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #bd2130;
+}
+
+.btn-activate {
+    background: #28a745;
+    color: white;
+}
+
+.btn-activate:hover {
+    background: #218838;
+}
+
+
+/* =========================================================
+   FILTER BOX
+========================================================= */
+
+.filter-box {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.filter-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.filter-row input,
+.filter-row select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    background: white;
+}
+
+.filter-row input:focus,
+.filter-row select:focus {
+    outline: none;
+    border-color: #007bff;
+}
+
+.filter-buttons {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+
+/* =========================================================
+   PRODUCT GRID
+========================================================= */
+
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 20px;
+}
+
+
+/* =========================================================
+   PRODUCT CARD
+========================================================= */
+
+.product-card {
+    background: #ffffff;
+    border-radius: 10px;
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.08);
+
+    overflow: hidden;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 5px 15px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =========================================================
+   DEACTIVATED PRODUCT
+========================================================= */
+
+.product-card.deactivated {
+    opacity: 0.75;
+    background: #f3f3f3;
+}
+
+
+/* =========================================================
+   PRODUCT IMAGE
+========================================================= */
+
+.product-image-container {
+    width: 100%;
+    height: 210px;
+
+    background: #f4f4f4;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    padding: 10px;
+    box-sizing: border-box;
+
+    display: block;
+}
+
+.no-img {
+    width: 100%;
+    height: 210px;
+
+    background: #eeeeee;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   PRODUCT CONTENT
+========================================================= */
+
+.product-content {
+    padding: 18px;
+}
+
+.product-name {
+    margin: 0 0 8px;
+
+    font-size: 19px;
+    font-weight: 600;
+
+    color: #222;
+
+    word-break: break-word;
+}
+
+.product-category {
+    margin: 5px 0;
+
+    color: #777;
+    font-size: 13px;
+}
+
+.product-description {
+    color: #666;
+    font-size: 13px;
+
+    margin: 8px 0;
+
+    line-height: 1.5;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   PRICE
+========================================================= */
+
+.price {
+    margin-top: 10px;
+
+    font-size: 20px;
+    font-weight: bold;
+
+    color: #27ae60;
+}
+
+
+/* =========================================================
+   STOCK
+========================================================= */
+
+.stock {
+    margin-top: 8px;
+
+    font-size: 14px;
+    color: #444;
+}
+
+.stock strong {
+    color: #222;
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.status-row {
+    margin-top: 10px;
+}
+
+.status {
+    display: inline-block;
+
+    padding: 5px 10px;
+
+    border-radius: 15px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-active {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-inactive {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+
+/* =========================================================
+   CARD ACTIONS
+========================================================= */
+
+.card-actions {
+    margin-top: 18px;
+
+    display: flex;
+    gap: 10px;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+}
+
+.card-actions form {
+    margin: 0;
+}
+
+.card-actions .btn {
+    padding: 7px 12px;
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   BADGE
+========================================================= */
+
+.badge {
+    display: inline-block;
+
+    padding: 7px 12px;
+
+    border-radius: 5px;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badge-secondary {
+    background: #e9ecef;
+    color: #495057;
+}
+
+
+/* =========================================================
+   NO PRODUCTS
+========================================================= */
+
+.no-products {
+    background: white;
+
+    border-radius: 8px;
+
+    padding: 50px 20px;
+
+    text-align: center;
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.08);
+
+    grid-column: 1 / -1;
+}
+
+.no-products-icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.no-products h3 {
+    margin: 0 0 10px;
+}
+
+.no-products p {
+    color: #777;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .filter-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .products-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .products-header h2 {
+        font-size: 23px;
+    }
+
+    .filter-row {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-buttons {
+        flex-wrap: wrap;
+    }
+
+    .card-container {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+
+
+<!-- =========================================================
+     PAGE HEADER
+========================================================= -->
+
+<div class="products-header">
+
+    <div>
+
+        <h2>
+            Products
+        </h2>
+
+        <p>
+            Manage and view all products
+        </p>
+
+    </div>
+
+    <a
+        href="{{ url_for('adminaddproduct') }}"
+        class="btn btn-add"
+    >
+        ➕ Add Product
+    </a>
+
+</div>
+
+
+<!-- =========================================================
+     FILTER
+========================================================= -->
+
+<form
+    method="GET"
+    action="{{ url_for('adminproducts') }}"
+    class="filter-box"
+>
+
+    <div class="filter-title">
+        Filter Products
+    </div>
+
+
+    <div class="filter-row">
+
+        <!-- PRODUCT NAME -->
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Search by Product Name"
+            value="{{ request.args.get('name', '') }}"
+        >
+
+
+        <!-- CATEGORY -->
+
+        <select name="category">
+
+            <option value="">
+                All Categories
+            </option>
+
+            {% for cat in categories %}
+
+                {% if cat is string %}
+
+                    <option
+                        value="{{ cat }}"
+                        {% if request.args.get('category', '') == cat %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ cat }}
+                    </option>
+
+                {% else %}
+
+                    <option
+                        value="{{ cat.NAME }}"
+                        {% if request.args.get('category', '') == cat.NAME %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ cat.NAME }}
+                    </option>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- STATUS -->
+
+        <select name="status">
+
+            <option value="">
+                All Status
+            </option>
+
+            <option
+                value="1"
+                {% if request.args.get('status', '') == '1' %}
+                    selected
+                {% endif %}
+            >
+                Active
+            </option>
+
+            <option
+                value="0"
+                {% if request.args.get('status', '') == '0' %}
+                    selected
+                {% endif %}
+            >
+                Inactive
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <div class="filter-buttons">
+
+        <button
+            type="submit"
+            class="btn btn-filter"
+        >
+            🔍 Filter
+        </button>
+
+        <a
+            href="{{ url_for('adminproducts') }}"
+            class="btn btn-reset"
+        >
+            ↻ Reset
+        </a>
+
+    </div>
+
+</form>
+
+
+<!-- =========================================================
+     PRODUCTS
+========================================================= -->
+
+<div class="card-container">
+
+    {% if products %}
+
+        {% for p in products %}
+
+        <div class="product-card
+            {% if p.ACTIVE == 0 or p.ACTIVE == '0' %}
+                deactivated
+            {% endif %}
+        ">
+
+
+            <!-- =================================================
+                 PRODUCT IMAGE
+            ================================================= -->
+
+            {% if p.IMAGE_URL %}
+
+                <div class="product-image-container">
+
+                    {#
+                        IMAGE_URL may contain:
+
+                        1. filename only:
+                        abc123.jpg
+
+                        2. uploads/products/filename:
+                        uploads/products/abc123.jpg
+
+                        3. /uploads/products/filename:
+                        /uploads/products/abc123.jpg
+                    #}
+
+                    {% set image_path = p.IMAGE_URL|string %}
+
+                    {% set image_path = image_path.replace('\\', '/') %}
+
+                    {% if image_path.startswith('/uploads/products/') %}
+
+                        {% set image_file =
+                            image_path[18:]
+                        %}
+
+                    {% elif image_path.startswith('uploads/products/') %}
+
+                        {% set image_file =
+                            image_path[17:]
+                        %}
+
+                    {% else %}
+
+                        {% set image_file =
+                            image_path
+                        %}
+
+                    {% endif %}
+
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/products/' + image_file
+                        ) }}"
+                        alt="{{ p.NAME }}"
+                        class="product-image"
+                        loading="lazy"
+                        onerror="showImageError(this)"
+                    >
+
+
+                    <!-- IMAGE NOT FOUND -->
+
+                    <div
+                        class="no-img image-error"
+                        style="display: none;"
+                    >
+                        📦 Image Not Found
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="no-img">
+                    📦 No Image
+                </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 PRODUCT CONTENT
+            ================================================= -->
+
+            <div class="product-content">
+
+
+                <!-- PRODUCT NAME -->
+
+                <h3 class="product-name">
+                    {{ p.NAME }}
+                </h3>
+
+
+                <!-- CATEGORY -->
+
+                {% if p.category %}
+
+                    <p class="product-category">
+
+                        Category:
+
+                        <strong>
+                            {{ p.category }}
+                        </strong>
+
+                    </p>
+
+                {% elif p.CATEGORY %}
+
+                    <p class="product-category">
+
+                        Category:
+
+                        <strong>
+                            {{ p.CATEGORY }}
+                        </strong>
+
+                    </p>
+
+                {% endif %}
+
+
+                <!-- DESCRIPTION -->
+
+                {% if p.DESCRIPTION %}
+
+                    <p class="product-description">
+                        {{ p.DESCRIPTION }}
+                    </p>
+
+                {% endif %}
+
+
+                <!-- PRICE -->
+
+                <div class="price">
+
+                    ₹{{ "%.2f"|format((p.PRICE or 0)|float) }}
+
+                </div>
+
+
+                <!-- STOCK -->
+
+                <div class="stock">
+
+                    Stock:
+
+                    <strong>
+                        {{ p.STOCK or 0 }}
+                    </strong>
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="status-row">
+
+                    Status:
+
+                    {% if
+                        p.ACTIVE == 1
+                        or p.ACTIVE == '1'
+                        or p.ACTIVE == True
+                    %}
+
+                        <span class="status status-active">
+                            ✓ Active
+                        </span>
+
+                    {% else %}
+
+                        <span class="status status-inactive">
+                            ✕ Inactive
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- =================================================
+                     ACTIONS
+                ================================================= -->
+
+                <div class="card-actions">
+
+
+                    <!-- EDIT -->
+
+                    <a
+                        href="{{ url_for(
+                            'editproduct',
+                            productid=p.PRODUCTID
+                        ) }}"
+                        class="btn btn-edit"
+                    >
+                        ✏ Edit
+                    </a>
+
+
+                    <!-- DEACTIVATE -->
+
+                    {% if
+                        p.ACTIVE == 1
+                        or p.ACTIVE == '1'
+                        or p.ACTIVE == True
+                    %}
+
+                        <form
+                            action="{{ url_for(
+                                'deactivate_product',
+                                productid=p.PRODUCTID
+                            ) }}"
+                            method="POST"
+                        >
+
+                            <button
+                                type="submit"
+                                class="btn btn-danger"
+                                onclick="return confirm(
+                                    'Are you sure you want to deactivate this product?'
+                                )"
+                            >
+                                Deactivate
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <!-- ACTIVATE -->
+
+                        <form
+                            action="{{ url_for(
+                                'activate_product',
+                                productid=p.PRODUCTID
+                            ) }}"
+                            method="POST"
+                        >
+
+                            <button
+                                type="submit"
+                                class="btn btn-activate"
+                                onclick="return confirm(
+                                    'Activate this product?'
+                                )"
+                            >
+                                Activate
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+
+        <!-- =================================================
+             NO PRODUCTS
+        ================================================= -->
+
+        <div class="no-products">
+
+            <div class="no-products-icon">
+                📦
+            </div>
+
+            <h3>
+                No Products Found
+            </h3>
+
+            <p>
+                There are no products matching your search criteria.
+            </p>
+
+            <a
+                href="{{ url_for('adminaddproduct') }}"
+                class="btn btn-add"
+            >
+                ➕ Add Product
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- =========================================================
+     IMAGE ERROR HANDLER
+========================================================= -->
+
+<script>
+
+function showImageError(image) {
+
+    image.style.display = "none";
+
+    const container = image.parentElement;
+
+    const errorMessage =
+        container.querySelector(".image-error");
+
+    if (errorMessage) {
+
+        errorMessage.style.display = "flex";
+
+    }
+
+}
+
+</script>
+
+
+{% endblock %}
